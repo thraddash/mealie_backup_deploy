@@ -23,7 +23,11 @@ fi
 echo "🔄 Pulling $IMAGE..."
 docker pull "$IMAGE"
 
-MEALIE_ID=$(docker ps -aqf "ancestor=$IMAGE")
+# Match by name first in case pulling :latest moved the tag off the running container
+MEALIE_ID=$(docker ps -aqf "name=^/?mealie$" | head -n 1)
+if [ -z "$MEALIE_ID" ]; then
+   MEALIE_ID=$(docker ps -aqf "ancestor=$IMAGE" | head -n 1)
+fi
 if [ -n "$MEALIE_ID" ]; then
    MEALIE_NAME=$(docker inspect --format '{{.Name}}' "$MEALIE_ID" | tr -d '/')
    echo "⏸ Stopping $MEALIE_NAME..."
